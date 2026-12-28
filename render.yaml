@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: starkgym
+    env: docker
+    plan: free
+    region: frankfurt
+    envVars:
+      - key: GOOGLE_SHEETS_SPREADSHEET_ID
+        value: 11wD66leFFJXxKGpgoeVp2y3VUdrOu0aZm4OgVxlLowc
+      - key: N8N_WEBHOOK_URL
+        value: https://robotanexai3.app.n8n.cloud/webhook/calorie-estimate
+      - key: GOOGLE_SHEETS_GATEWAY_URL
+        sync: false
+      - key: GOOGLE_SHEETS_GATEWAY_TOKEN
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
