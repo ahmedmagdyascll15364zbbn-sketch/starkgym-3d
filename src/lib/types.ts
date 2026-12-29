@@ -190,3 +190,118 @@ export interface AdminSessionInfo {
   token: string
   expires_at: string
 }
+
+// =========================================================================
+// Workout Tracking, Hydration & Gamification Types
+// =========================================================================
+
+export type MuscleGroup = 'صدر' | 'ظهر' | 'أكتاف' | 'ذراعين' | 'رجلين' | 'بطن' | 'كارديو'
+
+export interface WorkoutPlanDay {
+  name: string
+  exercises: Array<{
+    name: string
+    muscle_group: MuscleGroup
+    target_sets: number
+    target_reps: string
+  }>
+}
+
+export interface WorkoutPlanRecord {
+  id: string
+  member_code: string
+  name: string
+  days: WorkoutPlanDay[]
+  is_active: boolean
+  created_at: string
+}
+
+export interface WorkoutSetInput {
+  set_number: number
+  weight_kg: number
+  reps: number
+}
+
+export interface WorkoutExerciseInput {
+  exercise_name: string
+  muscle_group: MuscleGroup
+  sets: WorkoutSetInput[]
+}
+
+export interface WorkoutSetRecord {
+  id: string
+  exercise_id: string
+  set_number: number
+  weight_kg: number
+  reps: number
+  is_pr: boolean
+  created_at: string
+}
+
+export interface WorkoutExerciseRecord {
+  id: string
+  session_id: string
+  exercise_name: string
+  muscle_group: MuscleGroup
+  order_index: number
+  sets: WorkoutSetRecord[]
+}
+
+export interface WorkoutSessionRecord {
+  id: string
+  member_code: string
+  plan_id: string
+  session_name: string
+  session_date: string // YYYY-MM-DD (Cairo)
+  started_at: string
+  ended_at: string
+  notes: string
+  exercises: WorkoutExerciseRecord[]
+  total_volume_kg: number
+  pr_count: number
+}
+
+export interface CustomExerciseRecord {
+  id: string
+  member_code: string
+  name: string
+  muscle_group: MuscleGroup
+  created_at: string
+}
+
+export interface WorkoutPRRecord {
+  exercise_name: string
+  muscle_group: MuscleGroup
+  best_weight_kg: number
+  best_reps: number
+  estimated_1rm: number
+  achieved_at: string
+}
+
+export interface MemberStreakInfo {
+  current_streak: number
+  longest_streak: number
+  total_meals: number
+  total_workouts: number
+  total_prs: number
+  badges: Array<{
+    id: string
+    title: string
+    desc: string
+    unlocked: boolean
+  }>
+}
+
+export interface HydrationState {
+  date: string // YYYY-MM-DD (Cairo)
+  ml: number
+  goal_ml: number
+}
+
+export interface AdminCoachInsights {
+  goal_breakdown: Array<{ goal: FitnessGoal; count: number; pct: number }>
+  top_members: Array<{ member_code: string; member_name: string; meals_count: number; avg_calories: number }>
+  this_week_avg_cal: number
+  last_week_avg_cal: number
+  active_today_count: number
+}

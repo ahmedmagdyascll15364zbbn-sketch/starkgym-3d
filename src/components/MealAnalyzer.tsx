@@ -14,6 +14,8 @@ import { Button } from './ui/button'
 import { Input, Label, SelectField } from './ui/input'
 import { ResultCard } from './ResultCard'
 import { DailyTracker } from './DailyTracker'
+import { HydrationTracker } from './HydrationTracker'
+import { QuickEgyptianMeals } from './QuickEgyptianMeals'
 import { analyzeMeal } from '@/lib/meal.functions'
 import { rpc } from '@/lib/supabase'
 import { loadSavedMemberStats, saveMemberStats, type Member } from '@/lib/members'
@@ -223,6 +225,22 @@ export function MealAnalyzer({ member, onLogged }: MealAnalyzerProps) {
         consumedFat={todayQuery.data?.fat_g ?? 0}
         dailyCalorieTarget={result?.daily_calorie_need ?? targets.dailyCalories}
         dailyProteinTarget={result?.daily_protein_goal ?? targets.dailyProtein}
+      />
+
+      {/* Daily Water Intake */}
+      <HydrationTracker memberCode={member.code} />
+
+      {/* 1-Tap Egyptian Gym Meals */}
+      <QuickEgyptianMeals
+        member={member}
+        stats={stats}
+        onLogged={() => {
+          onLogged()
+          queryClient.invalidateQueries({ queryKey: ['member-today', member.code] })
+          queryClient.invalidateQueries({ queryKey: ['member-history', member.code] })
+          queryClient.invalidateQueries({ queryKey: ['member-daily-log', member.code] })
+          queryClient.invalidateQueries({ queryKey: ['member-streak', member.code] })
+        }}
       />
 
       {/* Upload & Stats Form */}

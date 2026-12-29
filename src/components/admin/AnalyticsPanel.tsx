@@ -27,7 +27,7 @@ import { Tilt3DCard } from '@/components/ui/Tilt3DCard'
 import { formatCairoDateTimeAr } from '@/lib/cairo-time'
 import { rpc } from '@/lib/supabase'
 import { downloadArabicCsv, formatNum } from '@/lib/utils'
-import type { AnalyticsSummary, MealLogRecord, StorageMeta } from '@/lib/types'
+import type { AdminCoachInsights, AnalyticsSummary, MealLogRecord, StorageMeta } from '@/lib/types'
 
 interface AnalyticsResponse {
   summary: AnalyticsSummary
@@ -49,6 +49,14 @@ export function AnalyticsPanel({ token }: AnalyticsPanelProps) {
   const [status, setStatus] = useState<'all' | 'success' | 'error'>('all')
   const [page, setPage] = useState(1)
   const [exporting, setExporting] = useState(false)
+
+  const insightsQuery = useQuery({
+    queryKey: ['admin-coach-insights'],
+    queryFn: async () => {
+      const res = await rpc<AdminCoachInsights>('get_admin_coach_insights', {}, token)
+      return res.data
+    },
+  })
 
   const query = useQuery({
     queryKey: ['admin-analytics', fromDate, toDate, memberCode, status, page],
@@ -231,6 +239,84 @@ export function AnalyticsPanel({ token }: AnalyticsPanelProps) {
                 <Bar dataKey="count" fill="#f97316" radius={[6, 6, 0, 0]} maxBarSize={42} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {/* Coach Insights: Goals Distribution, Top Members & Weekly Comparison */}
+      {insightsQuery.data && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="stark-card p-5 space-y-3.5">
+            <h2 className="text-sm font-extrabold text-text-primary">توزيع أهداف الأعضاء</h2>
+            <div className="space-y-3">
+              {insightsQuery.data.goal_breakdown.map((g) => (
+                <div key={g.goal} className="space-y-1 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-text-secondary">{g.goal}</span>
+                    <span className="tabular-nums text-text-muted">
+                      {g.count} تحليل ({g.pct}%)
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-bg-base">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        g.goal === 'تنشيف'
+                          ? 'bg-rose-400'
+                          : g.goal === 'تضخيم'
+                            ? 'bg-amber-400'
+                            : 'bg-sky-400'
+                      }`}
+                      style={{ width: `${g.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3 text-[11px] text-text-muted tabular-nums">
+              <span>
+                متوسط السعرات هذا الأسبوع:{' '}
+                <strong className="text-brand-gold">
+                  {formatNum(insightsQuery.data.this_week_avg_cal)} سعرة
+                </strong>
+              </span>
+              <span>
+                الأسبوع السابق: {formatNum(insightsQuery.data.last_week_avg_cal)} سعرة
+              </span>
+            </div>
+          </div>
+
+          <div className="stark-card p-5 space-y-3">
+            <h2 className="text-sm font-extrabold text-text-primary">أكثر الأعضاء التزامًا</h2>
+            <div className="divide-y divide-border-subtle">
+              {insightsQuery.data.top_members.length === 0 ? (
+                <p className="py-4 text-center text-xs text-text-muted">لا توجد بيانات كافية بعد.</p>
+              ) : (
+                insightsQuery.data.top_members.map((tm, idx) => (
+                  <div
+                    key={tm.member_code}
+                    className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg stark-gradient-soft border border-brand-orange/30 font-black text-brand-gold tabular-nums">
+                        {idx + 1}
+                      </span>
+                      <div>
+                        <div className="font-extrabold text-text-primary">{tm.member_name}</div>
+                        <div className="font-mono text-[10px] text-text-muted" dir="ltr">
+                          {tm.member_code}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-left tabular-nums">
+                      <div className="font-black text-brand-amber">{tm.meals_count} وجبة</div>
+                      <div className="text-[10px] text-text-muted">
+                        متوسط {formatNum(tm.avg_calories)} سعرة
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}

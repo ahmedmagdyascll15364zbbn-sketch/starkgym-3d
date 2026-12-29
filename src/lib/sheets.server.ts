@@ -793,6 +793,7 @@ async function gatewayRequest<T>(action: string, payload: Record<string, unknown
     body: JSON.stringify({
       spreadsheetId: SPREADSHEET_ID,
       action,
+      ...(token ? { token } : {}),
       ...payload,
     }),
   })

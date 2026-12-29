@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLiteMode } from '@/lib/performance'
 
 interface Stark3DHeroSceneProps {
   className?: string
@@ -6,16 +7,19 @@ interface Stark3DHeroSceneProps {
 }
 
 /**
- * Interactive real-time WebGL 3D centerpiece for StarkGym.
- * Procedurally renders a sculpted obsidian-and-steel Olympic dumbbell with
- * glowing crimson-amber calibration rings, orbiting titanium gyro rings, and
- * warm floating embers under a studio PMREM environment map.
+ * Upgraded real-time WebGL 3D centerpiece for StarkGym.
+ * Features a sculpted obsidian-and-gold Olympic dumbbell with beveled plates,
+ * dual molten crimson/amber calibration rings, triple titanium gyro orbits,
+ * a glowing floor halo platform, and warm rising embers.
+ * Automatically switches to a sleek CSS/photo fallback when Lite mode is enabled.
  */
 export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHeroSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
+  const [liteMode] = useLiteMode()
 
   useEffect(() => {
+    if (liteMode) return
     const container = containerRef.current
     if (!container) return
 
@@ -30,7 +34,6 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
         ])
         if (disposed || !container) return
 
-        // Detect WebGL capability safely
         const testCanvas = document.createElement('canvas')
         const gl =
           testCanvas.getContext('webgl2') ||
@@ -42,11 +45,11 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
         }
 
         const width = container.clientWidth || 560
-        const height = container.clientHeight || (compact ? 220 : 340)
+        const height = container.clientHeight || (compact ? 180 : 320)
 
         const scene = new THREE.Scene()
-        const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100)
-        camera.position.set(0, compact ? 0.55 : 0.7, compact ? 5.9 : 6.4)
+        const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100)
+        camera.position.set(0, compact ? 0.65 : 0.82, compact ? 6.0 : 6.55)
 
         const renderer = new THREE.WebGLRenderer({
           antialias: true,
@@ -56,138 +59,186 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
         renderer.setSize(width, height)
         renderer.toneMapping = THREE.ACESFilmicToneMapping
-        renderer.toneMappingExposure = 1.18
+        renderer.toneMappingExposure = 1.24
         renderer.outputColorSpace = THREE.SRGBColorSpace
         container.appendChild(renderer.domElement)
 
-        // Procedural studio environment for crisp metallic reflections
         const pmrem = new THREE.PMREMGenerator(renderer)
         const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
         scene.environment = envTex
 
-        // Track disposable resources
         const disposables: Array<{ dispose: () => void }> = [envTex, pmrem]
         const track = <T extends { dispose: () => void }>(item: T): T => {
           disposables.push(item)
           return item
         }
 
-        // Studio lighting: warm tungsten key + crimson rim + orange bounce
-        const ambient = new THREE.AmbientLight(0x2a1f1b, 0.65)
-        scene.add(ambient)
+        // Studio lighting: warm champagne key + molten coral rim + solar gold fill + cyan micro-rim
+        scene.add(new THREE.AmbientLight(0x2d2018, 0.68))
 
-        const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.8)
-        keyLight.position.set(5, 6, 5)
+        const keyLight = new THREE.DirectionalLight(0xfff5e4, 3.1)
+        keyLight.position.set(5, 6.5, 5.5)
         scene.add(keyLight)
 
-        const crimsonRim = new THREE.PointLight(0xe53935, 22, 18, 1.4)
-        crimsonRim.position.set(-4.5, 2.2, -1.5)
+        const crimsonRim = new THREE.PointLight(0xff3b30, 26, 20, 1.35)
+        crimsonRim.position.set(-4.8, 2.5, -1.6)
         scene.add(crimsonRim)
 
-        const amberFill = new THREE.PointLight(0xf97316, 18, 18, 1.4)
-        amberFill.position.set(4.2, -2.0, 2.6)
-        scene.add(amberFill)
+        const goldFill = new THREE.PointLight(0xffa726, 22, 20, 1.35)
+        goldFill.position.set(4.5, -1.8, 2.8)
+        scene.add(goldFill)
 
-        // PBR Materials
+        const topAccent = new THREE.PointLight(0xffd166, 12, 14, 1.5)
+        topAccent.position.set(0, 4.2, -1.2)
+        scene.add(topAccent)
+
+        // PBR Luxury Athletic Materials
         const obsidianSteel = track(
           new THREE.MeshStandardMaterial({
-            color: 0x1b1918,
-            metalness: 0.88,
-            roughness: 0.28,
+            color: 0x1a1614,
+            metalness: 0.9,
+            roughness: 0.24,
           }),
         )
-        const brushedIron = track(
+        const brushedBronzeIron = track(
           new THREE.MeshStandardMaterial({
-            color: 0x2c2725,
-            metalness: 0.82,
-            roughness: 0.42,
+            color: 0x2f2520,
+            metalness: 0.85,
+            roughness: 0.36,
           }),
         )
         const chromeShaft = track(
           new THREE.MeshStandardMaterial({
-            color: 0xd8d2cb,
-            metalness: 0.96,
-            roughness: 0.16,
+            color: 0xe5ddd4,
+            metalness: 0.98,
+            roughness: 0.13,
+          }),
+        )
+        const champagneGold = track(
+          new THREE.MeshStandardMaterial({
+            color: 0xffc66d,
+            metalness: 0.95,
+            roughness: 0.2,
+            emissive: 0xb45309,
+            emissiveIntensity: 0.25,
           }),
         )
         const gripKnurl = track(
           new THREE.MeshStandardMaterial({
-            color: 0x766e66,
-            metalness: 0.9,
-            roughness: 0.56,
+            color: 0x6f6258,
+            metalness: 0.88,
+            roughness: 0.58,
           }),
         )
-        const accentOrangeGlow = track(
+        const accentGoldGlow = track(
           new THREE.MeshStandardMaterial({
-            color: 0xf97316,
-            emissive: 0xf97316,
-            emissiveIntensity: 1.5,
-            metalness: 0.4,
-            roughness: 0.22,
+            color: 0xffb340,
+            emissive: 0xff8c1a,
+            emissiveIntensity: 1.65,
+            metalness: 0.35,
+            roughness: 0.2,
           }),
         )
         const accentRedGlow = track(
           new THREE.MeshStandardMaterial({
-            color: 0xe53935,
-            emissive: 0xe53935,
-            emissiveIntensity: 1.35,
-            metalness: 0.4,
-            roughness: 0.25,
+            color: 0xff453a,
+            emissive: 0xff3b30,
+            emissiveIntensity: 1.5,
+            metalness: 0.35,
+            roughness: 0.22,
           }),
         )
         const gyroMetal = track(
           new THREE.MeshStandardMaterial({
-            color: 0x453b35,
-            metalness: 0.92,
-            roughness: 0.22,
+            color: 0x6e594a,
+            metalness: 0.94,
+            roughness: 0.18,
             transparent: true,
             opacity: 0.72,
           }),
         )
 
-        // Root assembly
+        // Glowing reflective platform ring underneath
+        const platformGroup = new THREE.Group()
+        platformGroup.position.set(0, compact ? -1.45 : -1.55, 0)
+        platformGroup.rotation.x = Math.PI / 2
+        scene.add(platformGroup)
+
+        const haloOuter = new THREE.Mesh(
+          track(new THREE.TorusGeometry(2.35, 0.018, 12, 96)),
+          track(
+            new THREE.MeshStandardMaterial({
+              color: 0xff9a1f,
+              emissive: 0xff7a18,
+              emissiveIntensity: 1.35,
+              transparent: true,
+              opacity: 0.55,
+            }),
+          ),
+        )
+        const haloInner = new THREE.Mesh(
+          track(new THREE.TorusGeometry(1.55, 0.012, 12, 84)),
+          track(
+            new THREE.MeshStandardMaterial({
+              color: 0xff3b30,
+              emissive: 0xff3b30,
+              emissiveIntensity: 1.2,
+              transparent: true,
+              opacity: 0.42,
+            }),
+          ),
+        )
+        platformGroup.add(haloOuter, haloInner)
+
+        // Root dumbbell & orbit assembly
         const heroGroup = new THREE.Group()
-        heroGroup.rotation.set(0.18, -0.35, -0.14)
+        heroGroup.rotation.set(0.2, -0.35, -0.13)
         scene.add(heroGroup)
 
         const dumbbell = new THREE.Group()
         heroGroup.add(dumbbell)
 
-        // Center shaft
-        const shaftGeo = track(new THREE.CylinderGeometry(0.115, 0.115, 3.8, 32))
+        // Chrome shaft
+        const shaftGeo = track(new THREE.CylinderGeometry(0.112, 0.112, 3.9, 32))
         shaftGeo.rotateZ(Math.PI / 2)
         dumbbell.add(new THREE.Mesh(shaftGeo, chromeShaft))
 
         // Knurled grip handle
-        const gripGeo = track(new THREE.CylinderGeometry(0.132, 0.132, 1.35, 32))
+        const gripGeo = track(new THREE.CylinderGeometry(0.134, 0.134, 1.38, 32))
         gripGeo.rotateZ(Math.PI / 2)
         dumbbell.add(new THREE.Mesh(gripGeo, gripKnurl))
 
-        // Grip divider rings
-        const gripRingGeo = track(new THREE.TorusGeometry(0.136, 0.015, 16, 48))
+        // Precision gold grip divider rings
+        const gripRingGeo = track(new THREE.TorusGeometry(0.138, 0.016, 16, 48))
         gripRingGeo.rotateY(Math.PI / 2)
-        for (const x of [-0.68, -0.25, 0.25, 0.68]) {
-          const r = new THREE.Mesh(gripRingGeo, Math.abs(x) > 0.5 ? accentOrangeGlow : obsidianSteel)
+        for (const x of [-0.68, -0.26, 0, 0.26, 0.68]) {
+          const mat = x === 0 ? champagneGold : Math.abs(x) > 0.5 ? accentGoldGlow : obsidianSteel
+          const r = new THREE.Mesh(gripRingGeo, mat)
           r.position.x = x
           dumbbell.add(r)
         }
 
-        // Helper to build one calibrated Olympic weight side
         const buildSide = (sign: 1 | -1) => {
           const side = new THREE.Group()
 
-          // Inner locking collar
-          const collarGeo = track(new THREE.CylinderGeometry(0.24, 0.24, 0.22, 32))
-          collarGeo.rotateZ(Math.PI / 2)
-          const collar = new THREE.Mesh(collarGeo, chromeShaft)
-          collar.position.x = sign * 0.92
-          side.add(collar)
+          // Dual stepped machined locking collar
+          const collarOuter = new THREE.Mesh(
+            track(new THREE.CylinderGeometry(0.26, 0.23, 0.16, 32)).rotateZ(Math.PI / 2),
+            champagneGold,
+          )
+          collarOuter.position.x = sign * 0.88
+          const collarInner = new THREE.Mesh(
+            track(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 32)).rotateZ(Math.PI / 2),
+            chromeShaft,
+          )
+          collarInner.position.x = sign * 1.02
+          side.add(collarOuter, collarInner)
 
-          // Calibrated plate stack (3 stepped plates per side)
+          // Sculpted Olympic hex plates with beveled rings
           const plates = [
-            { x: 1.24, r: 0.94, w: 0.24, mat: obsidianSteel, ringMat: accentRedGlow, ringR: 0.66 },
-            { x: 1.54, r: 0.88, w: 0.22, mat: brushedIron, ringMat: accentOrangeGlow, ringR: 0.58 },
-            { x: 1.80, r: 0.66, w: 0.16, mat: obsidianSteel, ringMat: chromeShaft, ringR: 0.42 },
+            { x: 1.28, r: 0.96, w: 0.24, mat: obsidianSteel, ringMat: accentRedGlow, ringR: 0.68 },
+            { x: 1.58, r: 0.89, w: 0.22, mat: brushedBronzeIron, ringMat: accentGoldGlow, ringR: 0.58 },
+            { x: 1.84, r: 0.66, w: 0.17, mat: obsidianSteel, ringMat: champagneGold, ringR: 0.42 },
           ]
 
           for (const p of plates) {
@@ -197,16 +248,14 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
             mesh.position.x = sign * p.x
             side.add(mesh)
 
-            // Beveled metallic lip
-            const lipGeo = track(new THREE.TorusGeometry(p.r - 0.02, 0.038, 14, 48))
+            const lipGeo = track(new THREE.TorusGeometry(p.r - 0.02, 0.04, 14, 48))
             lipGeo.rotateY(Math.PI / 2)
             const lipIn = new THREE.Mesh(lipGeo, obsidianSteel)
             lipIn.position.x = sign * (p.x - p.w * 0.46)
-            const lipOut = new THREE.Mesh(lipGeo, obsidianSteel)
+            const lipOut = new THREE.Mesh(lipGeo, champagneGold)
             lipOut.position.x = sign * (p.x + p.w * 0.46)
             side.add(lipIn, lipOut)
 
-            // Engraved glowing calibration ring
             const grooveGeo = track(new THREE.TorusGeometry(p.ringR, 0.024, 16, 56))
             grooveGeo.rotateY(Math.PI / 2)
             const grooveOut = new THREE.Mesh(grooveGeo, p.ringMat)
@@ -214,17 +263,17 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
             side.add(grooveOut)
           }
 
-          // Outer steel hex bolt cap
-          const capGeo = track(new THREE.CylinderGeometry(0.19, 0.22, 0.12, 6))
+          // Outer hex bolt end cap with glowing core ring
+          const capGeo = track(new THREE.CylinderGeometry(0.19, 0.23, 0.12, 6))
           capGeo.rotateZ(Math.PI / 2)
           const cap = new THREE.Mesh(capGeo, chromeShaft)
-          cap.position.x = sign * 1.94
+          cap.position.x = sign * 1.98
           side.add(cap)
 
-          const coreGlowGeo = track(new THREE.TorusGeometry(0.12, 0.018, 12, 32))
+          const coreGlowGeo = track(new THREE.TorusGeometry(0.125, 0.02, 12, 32))
           coreGlowGeo.rotateY(Math.PI / 2)
-          const coreGlow = new THREE.Mesh(coreGlowGeo, accentOrangeGlow)
-          coreGlow.position.x = sign * 2.005
+          const coreGlow = new THREE.Mesh(coreGlowGeo, accentGoldGlow)
+          coreGlow.position.x = sign * 2.045
           side.add(coreGlow)
 
           return side
@@ -232,73 +281,92 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
 
         dumbbell.add(buildSide(1), buildSide(-1))
 
-        // Orbiting titanium energy gyroscope rings
-        const ring1Geo = track(new THREE.TorusGeometry(2.55, 0.018, 16, 120))
-        const ring1 = new THREE.Mesh(ring1Geo, gyroMetal)
+        // Triple titanium orbital rings
+        const ring1 = new THREE.Mesh(
+          track(new THREE.TorusGeometry(2.58, 0.02, 16, 120)),
+          gyroMetal,
+        )
         ring1.rotation.set(Math.PI * 0.36, 0.25, 0.1)
         heroGroup.add(ring1)
 
-        const ring2Geo = track(new THREE.TorusGeometry(2.85, 0.012, 16, 120))
-        const ring2Mat = track(
-          new THREE.MeshStandardMaterial({
-            color: 0xf97316,
-            emissive: 0xe53935,
-            emissiveIntensity: 1.1,
-            transparent: true,
-            opacity: 0.45,
-          }),
+        const ring2 = new THREE.Mesh(
+          track(new THREE.TorusGeometry(2.88, 0.013, 16, 120)),
+          track(
+            new THREE.MeshStandardMaterial({
+              color: 0xffa726,
+              emissive: 0xff3b30,
+              emissiveIntensity: 1.2,
+              transparent: true,
+              opacity: 0.48,
+            }),
+          ),
         )
-        const ring2 = new THREE.Mesh(ring2Geo, ring2Mat)
         ring2.rotation.set(-Math.PI * 0.28, -0.42, 0.3)
         heroGroup.add(ring2)
 
-        // Small glowing orbiting beacon bead on ring2
-        const beadGeo = track(new THREE.SphereGeometry(0.055, 16, 16))
-        const bead = new THREE.Mesh(beadGeo, accentOrangeGlow)
-        ring2.add(bead)
+        const ring3 = new THREE.Mesh(
+          track(new THREE.TorusGeometry(3.14, 0.009, 12, 120)),
+          track(
+            new THREE.MeshStandardMaterial({
+              color: 0xffd166,
+              emissive: 0xffa726,
+              emissiveIntensity: 0.9,
+              transparent: true,
+              opacity: 0.32,
+            }),
+          ),
+        )
+        ring3.rotation.set(Math.PI * 0.16, 0.58, -0.25)
+        heroGroup.add(ring3)
 
-        // Subtle warm floating ember particles
-        const particleCount = compact ? 42 : 72
+        // Orbiting glowing beacon beads
+        const beadA = new THREE.Mesh(track(new THREE.SphereGeometry(0.06, 16, 16)), accentGoldGlow)
+        const beadB = new THREE.Mesh(track(new THREE.SphereGeometry(0.045, 16, 16)), accentRedGlow)
+        ring2.add(beadA)
+        ring3.add(beadB)
+
+        // Warm rising ember particles
+        const particleCount = compact ? 44 : 88
         const positions = new Float32Array(particleCount * 3)
         const speeds = new Float32Array(particleCount)
         for (let i = 0; i < particleCount; i++) {
-          positions[i * 3] = (Math.random() - 0.5) * 9
-          positions[i * 3 + 1] = (Math.random() - 0.5) * 5.2
-          positions[i * 3 + 2] = (Math.random() - 0.5) * 4.5 - 0.6
-          speeds[i] = 0.002 + Math.random() * 0.005
+          positions[i * 3] = (Math.random() - 0.5) * 9.5
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 5.6
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 4.8 - 0.6
+          speeds[i] = 0.002 + Math.random() * 0.006
         }
         const particleGeo = track(new THREE.BufferGeometry())
         particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
 
-        // Soft circular sprite texture for embers
         const spriteCanvas = document.createElement('canvas')
         spriteCanvas.width = 64
         spriteCanvas.height = 64
         const sctx = spriteCanvas.getContext('2d')
         if (sctx) {
           const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 30)
-          grad.addColorStop(0, 'rgba(255, 210, 150, 1)')
-          grad.addColorStop(0.4, 'rgba(249, 115, 22, 0.65)')
-          grad.addColorStop(1, 'rgba(229, 57, 53, 0)')
+          grad.addColorStop(0, 'rgba(255, 232, 175, 1)')
+          grad.addColorStop(0.38, 'rgba(255, 140, 26, 0.72)')
+          grad.addColorStop(1, 'rgba(255, 59, 48, 0)')
           sctx.fillStyle = grad
           sctx.fillRect(0, 0, 64, 64)
         }
         const spriteTex = track(new THREE.CanvasTexture(spriteCanvas))
-        const particleMat = track(
-          new THREE.PointsMaterial({
-            map: spriteTex,
-            size: compact ? 0.14 : 0.17,
-            transparent: true,
-            opacity: 0.72,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-          }),
+        const particles = new THREE.Points(
+          particleGeo,
+          track(
+            new THREE.PointsMaterial({
+              map: spriteTex,
+              size: compact ? 0.14 : 0.18,
+              transparent: true,
+              opacity: 0.78,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending,
+            }),
+          ),
         )
-        const particles = new THREE.Points(particleGeo, particleMat)
         scene.add(particles)
 
-        // Smooth interactive drag + hover parallax
-        let targetRotX = 0.18
+        let targetRotX = 0.2
         let targetRotY = -0.35
         let isDragging = false
         let lastX = 0
@@ -316,14 +384,14 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
             const dy = e.clientY - lastY
             lastX = e.clientX
             lastY = e.clientY
-            targetRotY += dx * 0.0085
+            targetRotY += dx * 0.009
             targetRotX = Math.max(-0.85, Math.min(0.85, targetRotX + dy * 0.006))
           } else {
             const rect = container.getBoundingClientRect()
             const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
             const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1
-            targetRotY = -0.35 + nx * 0.36
-            targetRotX = 0.18 + ny * 0.22
+            targetRotY = -0.35 + nx * 0.42
+            targetRotX = 0.2 + ny * 0.24
           }
         }
         const onPointerUp = () => {
@@ -351,31 +419,37 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
           rafId = window.requestAnimationFrame(animate)
           const t = clock.getElapsedTime()
 
-          if (!isDragging) autoSpinOffset += 0.0038
+          if (!isDragging) autoSpinOffset += 0.004
 
-          heroGroup.rotation.y += (targetRotY + Math.sin(t * 0.42) * 0.14 + autoSpinOffset * 0.35 - heroGroup.rotation.y) * 0.06
-          heroGroup.rotation.x += (targetRotX + Math.cos(t * 0.5) * 0.05 - heroGroup.rotation.x) * 0.06
-          heroGroup.position.y = Math.sin(t * 1.15) * 0.11
+          heroGroup.rotation.y +=
+            (targetRotY + Math.sin(t * 0.42) * 0.14 + autoSpinOffset * 0.35 - heroGroup.rotation.y) *
+            0.065
+          heroGroup.rotation.x +=
+            (targetRotX + Math.cos(t * 0.5) * 0.055 - heroGroup.rotation.x) * 0.065
+          heroGroup.position.y = Math.sin(t * 1.15) * 0.12
 
-          ring1.rotation.z = t * 0.22
-          ring2.rotation.z = -t * 0.31
-          bead.position.set(Math.cos(t * 1.4) * 2.85, Math.sin(t * 1.4) * 2.85, 0)
+          ring1.rotation.z = t * 0.24
+          ring2.rotation.z = -t * 0.34
+          ring3.rotation.z = t * 0.18
+          beadA.position.set(Math.cos(t * 1.45) * 2.88, Math.sin(t * 1.45) * 2.88, 0)
+          beadB.position.set(Math.cos(-t * 1.1) * 3.14, Math.sin(-t * 1.1) * 3.14, 0)
 
-          // Move floating embers gently upward
+          haloOuter.scale.setScalar(1 + Math.sin(t * 1.3) * 0.035)
+          haloInner.scale.setScalar(1 + Math.cos(t * 1.7) * 0.045)
+
           const posAttr = particleGeo.getAttribute('position') as {
             array: Float32Array
             needsUpdate: boolean
           }
           for (let i = 0; i < particleCount; i++) {
             let y = posAttr.array[i * 3 + 1] + speeds[i]
-            if (y > 2.7) y = -2.7
+            if (y > 2.85) y = -2.85
             posAttr.array[i * 3 + 1] = y
           }
           posAttr.needsUpdate = true
 
-          // Subtle dynamic rim light breathing
-          crimsonRim.intensity = 20 + Math.sin(t * 1.6) * 4
-          amberFill.intensity = 17 + Math.cos(t * 1.3) * 3.5
+          crimsonRim.intensity = 24 + Math.sin(t * 1.65) * 5
+          goldFill.intensity = 20 + Math.cos(t * 1.35) * 4
 
           renderer.render(scene, camera)
         }
@@ -402,16 +476,17 @@ export function Stark3DHeroScene({ className = '', compact = false }: Stark3DHer
       disposed = true
       cleanupFn?.()
     }
-  }, [compact])
+  }, [compact, liteMode])
 
-  if (fallback) {
+  if (fallback || liteMode) {
     return (
       <div className={`relative overflow-hidden ${className}`}>
         <img
           src="/images/hero-gym.jpg"
           alt="StarkGym صالة تدريب حديثة"
-          className="h-full w-full object-cover opacity-75"
+          className="h-full w-full object-cover opacity-55"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg-surface via-bg-surface/40 to-transparent" />
       </div>
     )
   }

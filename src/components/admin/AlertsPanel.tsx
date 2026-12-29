@@ -201,9 +201,29 @@ export function AlertsPanel({ token, role }: AlertsPanelProps) {
                     {m.code} · {m.phone || 'بدون موبايل'} · ينتهي {m.subscription_end_date}
                   </div>
                 </div>
-                <Badge variant={m.days_remaining <= 5 ? 'danger' : 'warning'} className="tabular-nums">
-                  متبقٍ {m.days_remaining} يوم
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant={m.days_remaining <= 5 ? 'danger' : 'warning'} className="tabular-nums">
+                    متبقٍ {m.days_remaining} يوم
+                  </Badge>
+                  {m.phone && (() => {
+                    const digits = m.phone.replace(/\D/g, '')
+                    const intl = digits.startsWith('20') ? digits : digits.startsWith('0') ? `2${digits}` : `20${digits}`
+                    const text = encodeURIComponent(
+                      `أهلًا ${m.member_name} 👋\nتذكير ودي من StarkGym: اشتراكك (${m.code}) متبقٍ عليه ${m.days_remaining} يوم (ينتهي في ${m.subscription_end_date}).\nيشرفنا تجديدك للاستمرار في متابعة تمرينك وتغذيتك 💪🔥`,
+                    )
+                    return (
+                      <a
+                        href={`https://wa.me/${intl}?text=${text}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                        title="إرسال تذكير واتساب"
+                      >
+                        تذكير واتساب
+                      </a>
+                    )
+                  })()}
+                </div>
               </div>
             ))}
           </div>

@@ -34,6 +34,22 @@ export const dataRpc = createServerFn({ method: 'POST' })
         return store.getMemberWeightLogs(String(args.member_code ?? ''))
       case 'upsert_member_weight':
         return store.upsertMemberWeight(String(args.member_code ?? ''), Number(args.weight_kg))
+      case 'log_quick_meal':
+        return store.logMealAttempt({
+          member_code: String(args.member_code ?? ''),
+          member_name: String(args.member_name ?? ''),
+          food_name: String(args.food_name ?? 'وجبة سريعة'),
+          calories: Number(args.calories ?? 0),
+          protein_g: Number(args.protein_g ?? 0),
+          carbs_g: Number(args.carbs_g ?? 0),
+          fat_g: Number(args.fat_g ?? 0),
+          weight_kg: Number(args.weight_kg ?? 75),
+          weight_g: args.weight_g ? Number(args.weight_g) : null,
+          goal: (args.goal === 'تضخيم' || args.goal === 'ثبات' ? args.goal : 'تنشيف'),
+          status: 'success',
+          error_detail: '',
+          result: (args.result as any) ?? null,
+        })
 
       // Admin auth & settings
       case 'login_admin':
@@ -125,6 +141,59 @@ export const dataRpc = createServerFn({ method: 'POST' })
       // Workout tabs prep
       case 'ensure_workout_tabs':
         return store.provisionWorkoutTabs(token ?? '')
+
+      // Full Workout Tracking, Streaks & Coach Insights
+      case 'get_workout_plans': {
+        const w = await import('./workouts.server')
+        return {
+          plans: await w.getMemberWorkoutPlans(String(args.member_code ?? '')),
+          presets: w.PRESET_WORKOUT_PLANS,
+        }
+      }
+      case 'save_workout_plan': {
+        const w = await import('./workouts.server')
+        return w.saveWorkoutPlan({
+          id: args.id ? String(args.id) : undefined,
+          member_code: String(args.member_code ?? ''),
+          name: String(args.name ?? ''),
+          days: Array.isArray(args.days) ? (args.days as any) : [],
+          is_active: args.is_active !== false,
+        })
+      }
+      case 'get_custom_exercises': {
+        const w = await import('./workouts.server')
+        return w.getCustomExercises(String(args.member_code ?? ''))
+      }
+      case 'add_custom_exercise': {
+        const w = await import('./workouts.server')
+        return w.addCustomExercise({
+          member_code: String(args.member_code ?? ''),
+          name: String(args.name ?? ''),
+          muscle_group: String(args.muscle_group ?? 'صدر') as any,
+        })
+      }
+      case 'get_workout_history': {
+        const w = await import('./workouts.server')
+        return w.getMemberWorkoutHistory(String(args.member_code ?? ''))
+      }
+      case 'save_workout_session': {
+        const w = await import('./workouts.server')
+        return w.saveWorkoutSession({
+          member_code: String(args.member_code ?? ''),
+          plan_id: args.plan_id ? String(args.plan_id) : undefined,
+          session_name: String(args.session_name ?? 'حصة تمرين'),
+          notes: args.notes ? String(args.notes) : '',
+          exercises: Array.isArray(args.exercises) ? (args.exercises as any) : [],
+        })
+      }
+      case 'get_member_streak_info': {
+        const w = await import('./workouts.server')
+        return w.getMemberStreakInfo(String(args.member_code ?? ''))
+      }
+      case 'get_admin_coach_insights': {
+        const w = await import('./workouts.server')
+        return w.getAdminCoachInsights()
+      }
 
       default:
         throw new Error(`Unknown RPC function: ${fn}`)
