@@ -12,11 +12,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/server.mjs ./server.mjs
+COPY --from=builder /app/.output ./.output
 
 EXPOSE 8080
-CMD ["node", "server.mjs"]
+CMD ["node", ".output/server/index.mjs"]
