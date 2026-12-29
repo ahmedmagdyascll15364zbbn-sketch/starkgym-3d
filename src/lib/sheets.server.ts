@@ -79,7 +79,12 @@ export interface SheetDatabaseState {
   backups: BackupEntry[]
 }
 
-const DATA_DIR = path.resolve(process.cwd(), '.data')
+const isServerlessReadOnly = Boolean(
+  process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME,
+)
+const DATA_DIR = isServerlessReadOnly
+  ? path.resolve('/tmp', 'starkgym-data')
+  : path.resolve(process.cwd(), '.data')
 const DATA_FILE = path.join(DATA_DIR, 'starkgym-store.json')
 
 const hasGatewayConfig = () => Boolean(process.env.GOOGLE_SHEETS_GATEWAY_URL)
